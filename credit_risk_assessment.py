@@ -29,11 +29,42 @@ except (FileNotFoundError, OSError, EOFError, ImportError, ValueError, KeyError)
     st.stop()
 
 # Header Section
-st.title("🏦 Credit Risk Assessment")
+st.title("Credit Risk Assessment")
 st.markdown(
-    "Interactive Machine Learning Model for Applicant Default Risk Prediction. "
-    "Adjust applicant details below to generate a real-time underwriting decision."
+    "Interactive Machine Learning decision-support app for applicant default-risk screening. "
+    "Adjust applicant details and the decision threshold below to inspect how risk appetite affects approvals."
 )
+st.warning(
+    "**Responsible-Use Disclaimer:** Trained on a public Kaggle consumer loan dataset for portfolio "
+    "demonstration only. Not a regulated credit-scoring system or a substitute for lending compliance review."
+)
+st.divider()
+
+# Policy Threshold Control (defaults to persisted F1-optimal cutoff from model artifact)
+st.subheader("Risk Policy Threshold")
+default_threshold = float(threshold)
+selected_threshold = st.slider(
+    "Decline if estimated Probability of Default is at or above:",
+    min_value=0.10,
+    max_value=0.90,
+    value=round(default_threshold, 2),
+    step=0.01,
+    help=(
+        f"Persisted F1-optimal cutoff from training artifact: {default_threshold:.2f}. "
+        "Lower thresholds catch more defaults (higher recall, more declined good applicants). "
+        "Higher thresholds approve more applicants (higher precision on declines, more missed defaults)."
+    ),
+)
+if abs(selected_threshold - default_threshold) > 0.005:
+    st.caption(
+        f"Using custom threshold **{selected_threshold:.0%}** "
+        f"(artifact default: **{default_threshold:.0%}**). Lower = stricter (higher recall); Higher = more permissive."
+    )
+else:
+    st.caption(
+        f"Using persisted F1-optimal threshold **{default_threshold:.0%}** "
+        "(evaluated during notebook development; does not alter the trained model probabilities)."
+    )
 st.divider()
 
 # Input Form in Columns
@@ -78,25 +109,33 @@ if st.button("Evaluate Credit Application", type="primary", use_container_width=
 
     # Generate Prediction Probability
     proba = pipeline.predict_proba(input_df)[0, 1]
-    is_declined = proba >= threshold
+    is_declined = proba >= selected_threshold
 
     # Display Decision Results
-    st.subheader("📊 Evaluation Decision")
+    st.subheader("Evaluation Decision")
 
-    metric_col1, metric_col2 = st.columns(2)
+    metric_col1, metric_col2, metric_col3 = st.columns(3)
 
     with metric_col1:
         if is_declined:
-            st.error("❌ DECLINED")
+            st.error("DECLINED")
         else:
-            st.success("✅ APPROVED")
+            st.success("APPROVED")
 
     with metric_col2:
         st.metric(
             label="Probability of Default",
             value=f"{proba:.1%}",
-            delta=f"Threshold: {threshold:.1%}",
+            delta=f"{(proba - selected_threshold):+.1%} vs cutoff",
             delta_color="inverse"
+        )
+
+    with metric_col3:
+        st.metric(
+            label="Active Threshold",
+            value=f"{selected_threshold:.0%}",
+            delta=f"Default: {default_threshold:.0%}",
+            delta_color="off"
         )
 
     # Risk Gauge Bar
@@ -105,9 +144,11 @@ if st.button("Evaluate Credit Application", type="primary", use_container_width=
 
     if is_declined:
         st.warning(
-            f"Applicant default probability ({proba:.2%}) exceeds the risk policy threshold ({threshold:.2%})."
+            f"Estimated default probability ({proba:.2%}) meets or exceeds the selected policy threshold ({selected_threshold:.2%}). "
+            "Lowering the cutoff increases default recall while raising false-alarm declines."
         )
     else:
         st.info(
-            f"Applicant default probability ({proba:.2%}) is within acceptable risk limits (Threshold: {threshold:.2%})."
+            f"Estimated default probability ({proba:.2%}) is below the selected policy threshold ({selected_threshold:.2%}). "
+            "Raising the cutoff increases approvals while accepting higher default exposure."
         )

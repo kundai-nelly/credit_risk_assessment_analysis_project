@@ -1,25 +1,6 @@
-<div align="center">
+# Credit Risk Assessment
 
-<h1>Credit Risk Assessment</h1>
-
-<a href="#run-it-in-60-seconds">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&duration=2800&pause=900&color=3776AB&center=true&vCenter=true&width=620&lines=Predict+default+risk;Approve+smarter;Decline+with+confidence" alt="Predict default risk. Approve smarter. Decline with confidence." />
-</a>
-
-![Python](https://img.shields.io/badge/Python-3.10--3.13-3776AB?logo=python&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-1.6.1-F7931E?logo=scikitlearn&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
-
-<p><em>A production-style machine learning workflow that turns applicant and loan data into a transparent default-risk decision.</em></p>
-
-<p>
-  <a href="#run-it-in-60-seconds"><strong>Run it in 60 seconds</strong></a> ·
-  <a href="#results-at-a-glance"><strong>See the results</strong></a> ·
-  <a href="#how-a-decision-is-made"><strong>Follow the decision path</strong></a>
-</p>
-
-</div>
+A production-style machine learning workflow and Streamlit decision-support app that turns applicant and loan attributes into a transparent default-risk recommendation using a serialized scikit-learn / imbalanced-learn pipeline and persisted F1-optimal cutoff (`0.62`).
 
 ---
 
@@ -39,8 +20,8 @@ This project trains, evaluates, and deploys a credit-risk model that estimates t
 ## Run it in 60 seconds
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/credit-risk-assessment.git
-cd credit-risk-assessment
+git clone https://github.com/kundai-nelly/credit_risk_assessment_analysis_project.git
+cd credit_risk_assessment_analysis_project
 python -m venv venv
 
 # Windows
@@ -144,7 +125,7 @@ The Streamlit app in [credit_risk_assessment.py](credit_risk_assessment.py) retu
 ## Repository map
 
 ```text
-credit-risk-assessment/
+credit_risk_assessment_analysis_project/
 ├── data/credit_risk_dataset.csv          # Source data
 ├── images/                                # Evaluation and distribution plots
 ├── CREDIT_RISK_ASSESSMENT.ipynb          # End-to-end analysis
@@ -165,13 +146,14 @@ credit-risk-assessment/
 
 Use Python 3.10–3.13. `scikit-learn==1.6.1` and `imbalanced-learn==0.13.0` are pinned because the persisted model depends on those versions.
 
-## Next upgrades
+## Limitations & Next Upgrades
 
-- Add SHAP explanation cards to each recommendation.
-- Calculate `loan_percent_income` from income and loan amount in the app.
-- Add calibration, fairness, and drift monitoring.
-- Compare the current model with XGBoost or LightGBM.
-- Deploy the dashboard to Streamlit Community Cloud.
+- **Not a regulated credit-scoring system:** Trained on a public Kaggle dataset without disparate-impact fairness auditing, probability calibration, or drift monitoring.
+- **Interactive decision threshold:** `credit_risk_assessment.py` now includes an interactive `st.slider` (`0.10–0.90`) defaulting to the persisted F1-optimal cutoff (`0.62`) stored inside `credit_risk_production_model.pkl` — allowing stakeholders to inspect approval-vs-default trade-offs without modifying model probabilities (verified with 9/9 Streamlit `AppTest` functional checks).
+- **Threshold tuning split:** The `0.62` cutoff sweep in the notebook was evaluated on the test split; production deployments should tune thresholds on a dedicated validation fold or out-of-fold predictions.
+- Add SHAP reason codes directly inside the Streamlit app.
+- Calculate `loan_percent_income` automatically from income and loan amount in the form.
+- Compare against XGBoost / LightGBM and deploy to Streamlit Community Cloud.
 
 ## License
 
